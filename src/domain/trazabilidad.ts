@@ -1,4 +1,4 @@
-import type { Datos, Id } from '../data/tipos.ts'
+import type { Datos, Id, Pedido } from '../data/tipos.ts'
 import { porId, sumar } from './formato.ts'
 
 /** Peso húmedo nominal (sacos × kg por saco) de un lote. */
@@ -45,8 +45,10 @@ export const destinoDeLote = (datos: Datos, loteId: Id) =>
     .sort((a, b) => a.tarima.id - b.tarima.id)
 
 /** Camino inverso: de un cliente a las tarimas, lotes y entradas que recibió. */
-export function origenDeCliente(datos: Datos, clienteId: Id) {
-  const pedidos = new Set(datos.pedidos.filter((p) => p.cliente_id === clienteId).map((p) => p.id))
+export function origenDeCliente(datos: Datos, clienteId: Id, tipo?: Pedido['tipo']) {
+  const pedidos = new Set(
+    datos.pedidos.filter((p) => p.cliente_id === clienteId && (!tipo || p.tipo === tipo)).map((p) => p.id),
+  )
   return datos.tarimas
     .filter((t) => pedidos.has(t.pedido_id))
     .flatMap((tarima) =>

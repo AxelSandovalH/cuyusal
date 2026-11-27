@@ -51,6 +51,9 @@ create policy trabajador_deshace_hoy on registros_produccion for update to authe
   using (trabajador_id = mi_trabajador() and fecha = hoy_mx())
   with check (trabajador_id = mi_trabajador() and fecha = hoy_mx());
 
+-- El portal público sigue funcionando: solo usa catalogo_portal() y
+-- enviar_solicitud(), que se ejecutan con permisos propios.
+
 -- Pendiente en fase 2: calcular tarifa_aplicada en el servidor, exponer a la
 -- captura los pedidos sin precios (vista) y revisar los permisos de funciones.
 

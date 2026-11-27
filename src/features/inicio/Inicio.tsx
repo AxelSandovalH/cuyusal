@@ -9,6 +9,7 @@ import { balanceDeLote } from '../../domain/inventario.ts'
 import { mermaConjunta } from '../../domain/mermas.ts'
 import { avanceDePedido, estaAtrasado, estadoDePedido } from '../../domain/pedidos.ts'
 import { rendimientoSemanal } from '../../domain/reportes.ts'
+import { rutaDePedido } from '../pedidos/modulos.ts'
 
 export function Inicio() {
   const { datos } = useDatos()
@@ -54,8 +55,8 @@ export function Inicio() {
               return (
                 <li key={p.id} className="space-y-1 py-3 text-sm">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span><Link className="font-semibold text-mar-700 underline" to={`/pedidos/${p.id}`}>{p.folio}</Link> · {porId(datos.clientes, p.cliente_id).nombre}</span>
-                    <span className="flex gap-1">{estaAtrasado(datos, p, fecha) && <Etiqueta tono="sol">Atrasado</Etiqueta>}<EstadoDePedido estado={estadoDePedido(datos, p.id)} /></span>
+                    <span><Link className="font-semibold text-mar-700 underline" to={rutaDePedido(p)}>{p.folio}</Link> · {porId(datos.clientes, p.cliente_id).nombre}</span>
+                    <span className="flex gap-1"><Etiqueta>{p.tipo === 'maquila' ? 'Maquila' : 'Venta'}</Etiqueta>{estaAtrasado(datos, p, fecha) && <Etiqueta tono="sol">Atrasado</Etiqueta>}<EstadoDePedido estado={estadoDePedido(datos, p.id)} /></span>
                   </div>
                   <Avance valor={sumar(a, (x) => x.envasadas)} total={sumar(a, (x) => x.linea.bolsas)} />
                   <p className="text-xs text-piedra-500">Entrega {fechaCorta(p.fecha_compromiso)} · {numero(sumar(a, (x) => x.envasadas))} de {numero(sumar(a, (x) => x.linea.bolsas))} bolsas envasadas</p>

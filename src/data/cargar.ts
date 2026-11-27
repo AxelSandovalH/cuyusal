@@ -9,6 +9,8 @@ const tablas: Record<keyof Datos, string[]> = {
   receta_ingredientes: ['receta_id', 'ingrediente_id'], lote_ingredientes: ['lote_id', 'ingrediente_id'],
   registros_produccion: ['id'], tarimas: ['id'], tarima_contenido: ['tarima_id', 'lote_id', 'pedido_linea_id'],
   insumos: ['id'], lote_insumos: ['id'], mermas_sal: ['id'],
+  catalogo_publico: ['producto_id', 'presentacion_id'], solicitudes: ['id'],
+  solicitud_lineas: ['solicitud_id', 'producto_id', 'presentacion_id'],
 }
 
 const PAGINA = 1000

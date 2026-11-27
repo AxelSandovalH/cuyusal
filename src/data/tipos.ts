@@ -95,6 +95,27 @@ export interface LoteInsumo {
   anulado: boolean
 }
 export interface MermaSal { id: Id; lote_id: Id; fecha: Fecha; kg: number; motivo: string; anulado: boolean }
+export interface ProductoEnLinea { producto_id: Id; presentacion_id: Id; precio_bolsa: number; visible: boolean }
+export interface Solicitud {
+  id: Id
+  folio: string
+  creado_en: string
+  nombre: string
+  empresa: string | null
+  telefono: string
+  correo: string | null
+  ciudad: string
+  notas: string | null
+  estado: 'nueva' | 'aceptada' | 'rechazada'
+  pedido_id: Id | null
+}
+export interface SolicitudLinea {
+  solicitud_id: Id
+  producto_id: Id
+  presentacion_id: Id
+  bolsas: number
+  precio_bolsa: number
+}
 export interface Registro {
   id: Id
   fecha: Fecha
@@ -144,4 +165,7 @@ export interface Datos {
   insumos: Insumo[]
   lote_insumos: LoteInsumo[]
   mermas_sal: MermaSal[]
+  catalogo_publico: ProductoEnLinea[]
+  solicitudes: Solicitud[]
+  solicitud_lineas: SolicitudLinea[]
 }

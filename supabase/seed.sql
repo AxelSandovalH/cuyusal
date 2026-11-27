@@ -253,6 +253,20 @@ insert into mermas_sal (lote_id, fecha, kg, motivo) values
   (4, hoy_mx() - 6, 35, 'Sal humedecida por lluvia'),
   (5, hoy_mx() - 5, 6, 'Derrame en mezclado');
 
+-- Portal público: precios en línea (inventados) y dos solicitudes de ejemplo.
+insert into catalogo_publico (producto_id, presentacion_id, precio_bolsa) values
+  (1, 3, 18), (1, 4, 30),
+  (2, 1, 35), (2, 2, 85), (2, 3, 150),
+  (3, 2, 58), (4, 2, 58), (5, 2, 55), (6, 2, 55), (7, 2, 55), (8, 2, 52);
+
+insert into solicitudes (id, creado_en, nombre, empresa, telefono, correo, ciudad, notas) values
+  (1, now() - interval '1 day', 'Cliente de ejemplo', 'Restaurante Brisa (ejemplo)', '312 000 0001', 'compras@example.com', 'Colima', 'Entrega por la mañana, por favor.'),
+  (2, now() - interval '3 hours', 'Persona de ejemplo', null, '33 0000 0002', null, 'Guadalajara', null);
+
+insert into solicitud_lineas values
+  (1, 2, 2, 24, 85), (1, 4, 2, 12, 58),
+  (2, 1, 4, 6, 30), (2, 3, 2, 3, 58);
+
 -- Deja los contadores de id después de los datos de ejemplo.
 do $$
 declare
@@ -260,7 +274,7 @@ declare
 begin
   foreach t in array array['trabajadores','productos','presentaciones','actividades','tarifas','clientes','pedidos',
     'pedido_lineas','entradas_sal','lotes','ingredientes','recetas','registros_produccion','tarimas',
-    'insumos','lote_insumos','mermas_sal'] loop
+    'insumos','lote_insumos','mermas_sal','solicitudes'] loop
     execute format(
       'select setval(pg_get_serial_sequence(%L, ''id''), coalesce((select max(id) from %I), 1))', t, t);
   end loop;

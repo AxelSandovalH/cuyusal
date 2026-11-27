@@ -1,6 +1,6 @@
 // Todas las escrituras a la base. Cada función lanza un error en español.
 import { supabase } from './supabase.ts'
-import type { Entrada, Fecha, Id, Lote, LoteInsumo, MermaSal, Registro, Tarifa } from './tipos.ts'
+import type { Entrada, Fecha, Id, Lote, LoteInsumo, MermaSal, ProductoEnLinea, Registro, Tarifa } from './tipos.ts'
 
 async function revisar(respuesta: PromiseLike<{ error: { message: string } | null }>) {
   const { error } = await respuesta
@@ -85,3 +85,12 @@ export const crearTarima = (
 
 export const enviarTarima = (tarima: Id, fecha: Fecha) =>
   revisar(supabase.from('tarimas').update({ fecha_envio: fecha }).eq('id', tarima))
+
+export const guardarProductoEnLinea = (p: ProductoEnLinea) =>
+  revisar(supabase.from('catalogo_publico').upsert(p, { onConflict: 'producto_id,presentacion_id' }))
+
+export const aceptarSolicitud = (solicitud: Id, cliente: Id | null, compromiso: Fecha) =>
+  revisar(supabase.rpc('aceptar_solicitud', { p_solicitud: solicitud, p_cliente: cliente, p_compromiso: compromiso }))
+
+export const rechazarSolicitud = (solicitud: Id) =>
+  revisar(supabase.from('solicitudes').update({ estado: 'rechazada' }).eq('id', solicitud).eq('estado', 'nueva'))

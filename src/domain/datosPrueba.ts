@@ -49,4 +49,5 @@ export const datosDePrueba = (): Datos => ({
   ],
   insumos: [{ id: 1, nombre: 'Bolsa', unidad: 'pieza', costo_unitario: 1 }],
   lote_insumos: [], mermas_sal: [],
+  catalogo_publico: [], solicitudes: [], solicitud_lineas: [],
 })

@@ -11,6 +11,7 @@ import { cantidadConUnidad, kg, numero, porcentaje, porId, sumar } from '../../d
 import { balanceDeLote, inventarioDeLote } from '../../domain/inventario.ts'
 import { calcularIngredientes } from '../../domain/mermas.ts'
 import { destinoDeLote, kgHumedos, mermaSecadoPct, origenDeLote } from '../../domain/trazabilidad.ts'
+import { rutaDeCliente } from '../pedidos/modulos.ts'
 import { Ganancia } from './Ganancia.tsx'
 import { IngredientesDeLote } from './Ingredientes.tsx'
 import { InsumosDeLote } from './Insumos.tsx'
@@ -141,7 +142,7 @@ export function DetalleLote() {
               const suyas = destino.filter((d) => d.cliente.id === c)
               return (
                 <li key={c}>
-                  <Link to={`/clientes/${c}`} className="font-semibold text-mar-700 underline">{suyas[0].cliente.nombre}</Link>
+                  <Link to={rutaDeCliente(c, suyas[0].pedido.tipo)} className="font-semibold text-mar-700 underline">{suyas[0].cliente.nombre}</Link>
                   <span className="block text-piedra-500">
                     {[...new Set(suyas.map((d) => d.pedido.folio))].join(', ')} · {cantidadConUnidad(sumar(suyas, (d) => d.bolsas), 'bolsa')}
                   </span>

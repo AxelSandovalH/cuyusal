@@ -1,4 +1,4 @@
-import type { Datos, Fecha, Id } from '../data/tipos.ts'
+import type { Datos, Fecha, Id, Pedido } from '../data/tipos.ts'
 import { totalPago } from './destajo.ts'
 import { diasDeSemana, sumarDias } from './fechas.ts'
 import { porId, sumar } from './formato.ts'
@@ -6,9 +6,9 @@ import { kgDeBolsas } from './inventario.ts'
 import { avanceDePedido, estadoDePedido } from './pedidos.ts'
 
 /** Historial de un cliente: pedidos del más nuevo al más antiguo y totales. */
-export function historialDeCliente(datos: Datos, clienteId: Id) {
+export function historialDeCliente(datos: Datos, clienteId: Id, tipo?: Pedido['tipo']) {
   const pedidos = datos.pedidos
-    .filter((p) => p.cliente_id === clienteId)
+    .filter((p) => p.cliente_id === clienteId && (!tipo || p.tipo === tipo))
     .sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id - a.id)
     .map((pedido) => {
       const lineas = avanceDePedido(datos, pedido.id)

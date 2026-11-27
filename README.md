@@ -22,7 +22,7 @@ npm run db:start
 npm run dev
 ```
 
-Abre http://localhost:5173 (administración) y http://localhost:5173/captura (captura en celular).
+Abre http://localhost:5173 (administración), http://localhost:5173/captura (captura en celular) y http://localhost:5173/tienda (portal público).
 
 - `db:start` crea la base, aplica las migraciones, carga el seed la primera vez y escribe la llave local en `.env.local`.
 - La base usa los puertos **55321 (API)** y **55322 (Postgres)**, para no chocar con otros proyectos de Supabase.
@@ -56,7 +56,7 @@ y abre en el celular la dirección "Network" que aparece, agregando `/captura`.
 npm test
 ```
 
-39 pruebas de los cálculos: pago semanal por destajo, ingrediente a comprar y merma, trazabilidad, y costos, mermas y ganancia por lote (en `src/domain/`). `npm run build` revisa además los tipos.
+46 pruebas de los cálculos: pago semanal por destajo, ingrediente a comprar y merma, trazabilidad, costos, mermas y ganancia por lote, el catálogo de clientes y el carrito del portal (en `src/domain/`). `npm run build` revisa además los tipos.
 
 Las reglas de la base (sacos disponibles, peso del lote, tarima de 1,000 kg, correcciones) están en `supabase/migrations/` y no tienen pruebas automáticas.
 
@@ -69,11 +69,24 @@ Antes: `npm run db:reset`.
 | 0–1.5 | `/captura` | Toca **María González** → **Registrar trabajo** → **Envasado** → **Sal con chipotle · 500 g** → **LOT-005** → **+100** → **Guardar**. Se ve cuánto ganó. En **Ver mi semana** aparece el registro y se puede deshacer. |
 | 1.5–2.5 | **Pago semanal** | Total por persona y por día. Toca María: ahí están las 100 bolsas; se puede corregir o anular. En **Tarifas** se cambia el pago sin alterar lo ya capturado. |
 | 2.5–4 | **Entradas y lotes** → **LOT-002** | Sal con ajo: merma de secado, ingrediente comprado y limpio, merma real contra esperada, y la cadena entrada → lote → tarimas → cliente. En **Recetas y mermas**, la calculadora: 10 kg de sal con ajo → comprar 4 kg. |
-| 4–5 | **Historial por cliente** → **Cliente industrial** | Pedidos, kilos e importes; abajo, de qué lote y entrada vino cada tarima. |
+| 4–5 | **Maquila** → tarjeta **Cliente industrial** | Órdenes en curso e historial con su estado, conteo de bolsas, kilos e importes; abajo, de qué lote y entrada vino cada tarima. En **Pedidos** están las ventas. |
 
 Para hablar de dinero: **Ganancia por lote** → **LOT-002** muestra costos, venta, ganancia, insumos usados y el registro de merma.
 
-Si sobra tiempo: en **Pedidos y maquila** abre **PED-005**, arma una tarima y márcala como enviada.
+Si sobra tiempo: abre **PED-005**, arma una tarima y márcala como enviada.
+
+## Portal público
+
+En `/tienda` cualquier persona ve el catálogo, arma su pedido y lo envía con sus datos. **No cobra en línea.**
+
+1. El envío crea una **solicitud** (`SOL-…`), no un pedido.
+2. En **Solicitudes** (menú, con contador) se revisa y se acepta, a nombre de un cliente nuevo o existente, o se rechaza.
+3. Al aceptarla aparece como pedido de venta en **Pedidos**.
+4. En **Catálogo en línea** se decide qué se vende, a qué precio y qué se oculta.
+
+Para enseñarlo: arma un pedido en `/tienda`, envíalo y acéptalo en **Solicitudes** (recarga esa pestaña si ya estaba abierta).
+
+> **Antes de publicarlo en internet** hay que cerrar la administración: hoy vive en la misma aplicación, sin contraseña, y la base está abierta. El portal ya usa solo dos funciones (`catalogo_portal` y `enviar_solicitud`), y se comprobó a mano que con las políticas de la fase 2 el público no puede leer las tablas. Faltan además usuarios para administrar, protección contra envíos masivos y un aviso de privacidad.
 
 ## Cómo calcula
 
@@ -96,7 +109,7 @@ supabase/fase2/        políticas RLS por rol (sin aplicar)
 supabase/seed.sql      datos de ejemplo
 src/domain/            cálculos puros y sus pruebas
 src/data/              lectura y escritura en Supabase
-src/features/          pantallas
+src/features/          pantallas (portal/ es lo público; web/, su administración)
 src/components/, app/  piezas comunes y rutas
 docs/marca.md          lo investigado sobre la marca
 ```
@@ -107,6 +120,7 @@ docs/marca.md          lo investigado sobre la marca
 - Los insumos se registran a mano en cada lote; no hay inventario ni compras de insumos.
 - La merma de secado esperada (9 % grano y sabores, 12 % flor) es inventada y todavía no se edita en pantalla.
 - Corregir un costo o precio recalcula la ganancia de ese lote; no se guarda historial del cambio.
+- El portal no cobra, no calcula envío, no revisa existencias ni envía avisos. Sus precios son inventados y no tiene fotos de producto.
 - Sin usuarios: costos y ganancias se ven sin contraseña. Cada quien elige su nombre. La tarifa del registro la calcula la aplicación, no el servidor.
 - La captura es del día; no hay pantalla para agregar registros de días anteriores.
 - Armar una tarima no registra el pago del emplaye: ese trabajo lo captura quien lo hizo.
@@ -164,3 +178,11 @@ Facturación CFDI, contabilidad, nómina formal, integración con básculas, usu
 26. ¿Cuánto es normal perder al secar cada tipo de sal? ¿Y en bolsas y etiquetas?
 27. ¿Quién registra los insumos y la merma, y en qué momento?
 28. ¿Quién puede ver costos y ganancias?
+
+### Portal público
+29. ⚠️ ¿El portal es para menudeo, mayoreo o ambos? ¿Hay mínimo de compra o precios por volumen?
+30. ⚠️ ¿Cómo quieren cobrar (transferencia, tarjeta, contra entrega) y enviar? ¿A qué zonas?
+31. ¿Qué productos y precios reales se publican? ¿Pueden compartir las fotos?
+32. ¿Quién atiende las solicitudes y cómo quiere que le avisen?
+33. ¿Cuál es el enlace de su aviso de privacidad y dónde se publicaría el portal (por ejemplo, un subdominio de cuyusal.com)?
+
